@@ -1,0 +1,1215 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Guía Secreta de Localizaciones — Provincia de Barcelona</title>
+
+  <!-- Google Fonts: Playfair Display & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,600&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#0f0f11',
+            surface: '#17171a',
+            surfaceLight: '#1f1f24',
+            amberAccent: '#f59e0b',
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            serif: ['Playfair Display', 'Georgia', 'serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    body {
+      background-color: #0f0f11;
+      color: #f4f4f5;
+      font-family: 'Inter', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Sutil textura de grano/cuadrícula editorial en el Hero */
+    .editorial-grid {
+      background-image: linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      background-size: 48px 48px;
+    }
+
+    /* Ocultar scrollbar en barra horizontal de filtros móvil */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Animación suave para modales */
+    @keyframes modalFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    .animate-modal {
+      animation: modalFadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Esquinas tipo visor de cámara en hover */
+    .viewfinder-corner {
+      transition: all 0.3s ease;
+    }
+    .location-card:hover .viewfinder-corner {
+      opacity: 1;
+      transform: scale(1);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-amber-500/30 selection:text-amber-200">
+
+  <!-- HEADER STICKY -->
+  <header class="sticky top-0 z-40 border-b border-white/10 bg-[#0f0f11]/85 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <!-- Logo / Marca editorial -->
+      <a href="#" class="flex items-center gap-3 group">
+        <div class="w-9 h-9 rounded-full border border-amber-500/40 bg-amber-500/10 flex items-center justify-center text-amber-400 group-hover:bg-amber-500 group-hover:text-obsidian transition-colors">
+          <i data-lucide="aperture" class="w-4 h-4"></i>
+        </div>
+        <div class="leading-tight">
+          <span class="block text-[11px] uppercase tracking-[0.2em] text-amber-400 font-semibold">Barcelona · Field Guide</span>
+          <span class="block font-serif text-sm sm:text-base text-zinc-100">Cazando la Luz</span>
+        </div>
+      </a>
+
+      <!-- Contador de progreso y accesos rápidos -->
+      <div class="flex items-center gap-2 sm:gap-4">
+        <!-- Botón filtro rápido Favoritos -->
+        <button
+          id="headerFavFilterBtn"
+          onclick="toggleQuickFilter('fav')"
+          class="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-white/10 bg-surface text-xs text-zinc-300 hover:border-amber-500/40 hover:text-amber-300 transition-all"
+          title="Ver solo mis favoritos"
+        >
+          <i data-lucide="heart" class="w-3.5 h-3.5 text-rose-400"></i>
+          <span id="favCountBadge" class="font-medium">0</span>
+        </button>
+
+        <!-- Contador de aventura / Ya he estado -->
+        <div class="flex items-center gap-2.5 px-3.5 py-1.5 rounded-full border border-white/10 bg-surface">
+          <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-amber-400"></i>
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-medium text-zinc-200 whitespace-nowrap">
+              <span id="visitedCountText" class="text-amber-400 font-semibold">0</span> / <span id="totalCountText">14</span>
+              <span class="hidden sm:inline text-zinc-400"> descubiertos</span>
+            </span>
+            <div class="hidden md:block w-16 h-1.5 bg-zinc-800 rounded-full overflow-hidden">
+              <div id="progressBar" class="h-full bg-amber-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- HERO EDITORIAL -->
+  <section class="relative overflow-hidden border-b border-white/10 editorial-grid">
+    <!-- Brillo cálido ambiental -->
+    <div class="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[680px] h-[360px] bg-amber-500/10 blur-[120px] rounded-full"></div>
+
+    <div class="relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 text-center">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full border border-amber-500/30 bg-amber-500/10 text-amber-300 text-[11px] uppercase tracking-[0.2em] font-medium mb-6">
+        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+        <span>Edición Personal de Regalo</span>
+      </div>
+
+      <h1 class="font-serif text-3xl sm:text-5xl lg:text-6xl font-semibold tracking-tight text-zinc-50 leading-[1.12] mb-6">
+        Guía Secreta de Localizaciones <br class="hidden sm:block" />
+        <span class="italic font-normal text-amber-400">— Provincia de Barcelona</span>
+      </h1>
+
+      <p class="max-w-2xl mx-auto text-base sm:text-xl text-zinc-300 font-light leading-relaxed mb-10">
+        Para <span id="recipientNameHero" class="font-medium text-amber-300 border-b border-amber-500/40 pb-0.5">[NOMBRE]</span>, porque las mejores historias empiezan buscando la luz.
+      </p>
+
+      <!-- Botones CTA del Hero + Reto Sorpresa -->
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-3.5">
+        <button
+          onclick="openSurpriseModal()"
+          class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-full bg-amber-500 hover:bg-amber-400 text-obsidian font-semibold text-sm transition-all shadow-lg shadow-amber-500/20 hover:shadow-amber-500/35 active:scale-[0.98]"
+        >
+          <i data-lucide="shuffle" class="w-4 h-4"></i>
+          <span>¿Dónde vamos hoy? (Reto Sorpresa)</span>
+        </button>
+
+        <a
+          href="#explorar"
+          class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full border border-white/15 bg-surface/80 hover:bg-surfaceLight hover:border-white/30 text-zinc-200 text-sm font-medium transition-all"
+        >
+          <i data-lucide="compass" class="w-4 h-4 text-amber-400"></i>
+          <span>Explorar las 14 localizaciones</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTROLES DE BÚSQUEDA Y FILTROS -->
+  <section id="explorar" class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-6">
+    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6 border-b border-white/10">
+      <!-- Filtros por categoría -->
+      <div id="categoryFilters" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 lg:pb-0">
+        <!-- Generado dinámicamente por JS -->
+      </div>
+
+      <!-- Barra de búsqueda y filtro pendientes -->
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+        <div class="relative flex-1 sm:w-64">
+          <i data-lucide="search" class="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <input
+            id="searchInput"
+            type="text"
+            placeholder="Buscar por nombre, comarca o equipo..."
+            class="w-full pl-10 pr-9 py-2.5 rounded-full bg-surface border border-white/10 text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-amber-500/60 focus:ring-1 focus:ring-amber-500/30 transition-all"
+          />
+          <button
+            id="clearSearchBtn"
+            onclick="clearSearch()"
+            class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-200"
+            aria-label="Limpiar búsqueda"
+          >
+            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+
+        <button
+          id="pendingFilterBtn"
+          onclick="toggleQuickFilter('pending')"
+          class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full border border-white/10 bg-surface text-xs font-medium text-zinc-300 hover:border-amber-500/40 hover:text-amber-300 transition-all whitespace-nowrap"
+        >
+          <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
+          <span>Por descubrir</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Barra de estado de resultados -->
+    <div class="flex items-center justify-between pt-4 text-xs text-zinc-400">
+      <p id="resultsCounter">Mostrando 14 localizaciones</p>
+      <button
+        id="resetAllFiltersBtn"
+        onclick="resetFilters()"
+        class="hidden text-amber-400 hover:text-amber-300 underline underline-offset-4"
+      >
+        Restablecer filtros
+      </button>
+    </div>
+  </section>
+
+  <!-- GRID DE LOCALIZACIONES -->
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pb-20 flex-1">
+    <div id="locationsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <!-- Tarjetas renderizadas por JS -->
+    </div>
+
+    <!-- Estado vacío -->
+    <div id="emptyState" class="hidden py-20 text-center">
+      <div class="w-14 h-14 mx-auto rounded-full bg-surface border border-white/10 flex items-center justify-center text-zinc-500 mb-4">
+        <i data-lucide="camera-off" class="w-6 h-6"></i>
+      </div>
+      <h3 class="font-serif text-xl text-zinc-200 mb-2">Sin encuadres para esa búsqueda</h3>
+      <p class="text-sm text-zinc-400 mb-6">Prueba a cambiar la categoría o limpiar los filtros activos.</p>
+      <button
+        onclick="resetFilters()"
+        class="px-5 py-2.5 rounded-full bg-amber-500 text-obsidian text-xs font-semibold hover:bg-amber-400 transition-colors"
+      >
+        Ver todas las localizaciones
+      </button>
+    </div>
+  </main>
+
+  <!-- SECCIÓN RETO DE REGALO INFERIOR -->
+  <section class="border-t border-white/10 bg-surface/50">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-14 flex flex-col md:flex-row items-center justify-between gap-6">
+      <div class="text-center md:text-left">
+        <span class="text-[11px] uppercase tracking-[0.2em] text-amber-400 font-semibold block mb-1.5">Reto Fotográfico de Fin de Semana</span>
+        <h2 class="font-serif text-2xl sm:text-3xl text-zinc-100 mb-2">¿Mochila lista y sin destino claro?</h2>
+        <p class="text-sm text-zinc-400 max-w-xl">Deja que el azar elija tu próxima localización pendiente de descubrir en la provincia. Coge la cámara, revisa baterías y sal a buscar la luz.</p>
+      </div>
+      <button
+        onclick="openSurpriseModal()"
+        class="shrink-0 inline-flex items-center gap-2.5 px-6 py-3.5 rounded-full border border-amber-500/50 bg-amber-500/10 hover:bg-amber-500 text-amber-300 hover:text-obsidian font-semibold text-sm transition-all"
+      >
+        <i data-lucide="dices" class="w-4 h-4"></i>
+        <span>Sorpréndeme</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- FOOTER EDITORIAL -->
+  <footer class="border-t border-white/10 bg-[#0b0b0d] py-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-500">
+      <p>
+        Regalo exclusivo para <span id="recipientNameFooter" class="text-zinc-300 font-medium">[NOMBRE]</span> · Provincia de Barcelona Field Guide.
+      </p>
+      <p class="flex items-center gap-1.5">
+        <i data-lucide="hard-drive" class="w-3.5 h-3.5 text-amber-500/70"></i>
+        <span>Tus favoritos y checklist se guardan automáticamente en este dispositivo.</span>
+      </p>
+    </div>
+  </footer>
+
+  <!-- MODAL DE DETALLES DE LOCALIZACIÓN -->
+  <div
+    id="detailModal"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-6 bg-black/80 backdrop-blur-sm"
+    role="dialog"
+    aria-modal="true"
+  >
+    <div
+      id="detailModalContent"
+      class="relative w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-2xl bg-[#141417] border border-white/15 shadow-2xl animate-modal"
+    >
+      <!-- Contenido inyectado dinámicamente -->
+    </div>
+  </div>
+
+  <!-- MODAL RETO SORPRESA (¿DÓNDE VAMOS HOY?) -->
+  <div
+    id="surpriseModal"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/85 backdrop-blur-md"
+    role="dialog"
+    aria-modal="true"
+  >
+    <div class="relative w-full max-w-lg rounded-2xl bg-[#151519] border border-amber-500/30 p-6 sm:p-8 shadow-2xl animate-modal text-center">
+      <button
+        onclick="closeSurpriseModal()"
+        class="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/5 hover:bg-white/15 flex items-center justify-center text-zinc-400 hover:text-white transition-colors"
+        aria-label="Cerrar"
+      >
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 text-[11px] uppercase tracking-[0.2em] font-semibold mb-4">
+        <i data-lucide="aperture" class="w-3.5 h-3.5"></i>
+        <span>Ruleta de Localizaciones</span>
+      </div>
+
+      <h3 class="font-serif text-2xl sm:text-3xl text-zinc-50 mb-2">Tu próximo destino es...</h3>
+      <p id="surpriseSubtitle" class="text-xs text-zinc-400 mb-6">Buscando entre las localizaciones pendientes</p>
+
+      <!-- Visor animado de la ruleta -->
+      <div class="rounded-xl border border-white/10 bg-[#0f0f11] p-6 mb-6 relative overflow-hidden">
+        <div class="absolute top-2 left-2 w-3 h-3 border-t-2 border-l-2 border-amber-500/60"></div>
+        <div class="absolute top-2 right-2 w-3 h-3 border-t-2 border-r-2 border-amber-500/60"></div>
+        <div class="absolute bottom-2 left-2 w-3 h-3 border-b-2 border-l-2 border-amber-500/60"></div>
+        <div class="absolute bottom-2 right-2 w-3 h-3 border-b-2 border-r-2 border-amber-500/60"></div>
+
+        <span id="rouletteFrame" class="text-[11px] font-mono uppercase tracking-widest text-amber-400/80 block mb-1">FRAME #00</span>
+        <div id="rouletteTitle" class="font-serif text-2xl sm:text-3xl text-white font-semibold min-h-[2.5rem] flex items-center justify-center">
+          Calculando luz...
+        </div>
+        <div id="rouletteMeta" class="text-xs text-zinc-400 mt-2 min-h-[1.25rem]"></div>
+      </div>
+
+      <div id="surpriseActions" class="flex flex-col sm:flex-row items-center justify-center gap-3 opacity-0 transition-opacity duration-300">
+        <button
+          id="surpriseOpenDetailBtn"
+          class="w-full sm:w-auto flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-amber-500 hover:bg-amber-400 text-obsidian font-semibold text-sm transition-colors"
+        >
+          <i data-lucide="eye" class="w-4 h-4"></i>
+          <span>Ver guía y Consejo Pro</span>
+        </button>
+        <button
+          onclick="runRoulette()"
+          class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full border border-white/15 bg-surface hover:bg-surfaceLight text-zinc-200 text-sm font-medium transition-colors"
+        >
+          <i data-lucide="refresh-cw" class="w-4 h-4 text-amber-400"></i>
+          <span>Otro destino</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCRIPT PRINCIPAL -->
+  <script>
+    // =========================================================================
+    // PERSONALIZACIÓN OPCIONAL POR URL (?para=Nombre)
+    // =========================================================================
+    (function personalizeGift() {
+      const params = new URLSearchParams(window.location.search);
+      const customName = params.get('para');
+      if (customName && customName.trim().length > 0) {
+        const cleanName = customName.trim();
+        document.getElementById('recipientNameHero').textContent = cleanName;
+        document.getElementById('recipientNameFooter').textContent = cleanName;
+      }
+    })();
+
+    // =========================================================================
+    // BASE DE DATOS DE LOCALIZACIONES (14 SPOTS DE LA PROVINCIA DE BARCELONA)
+    // =========================================================================
+    const LOCATIONS = [
+      {
+        id: 1,
+        name: 'Mirador de la Badia / Búnkers del Carmel',
+        municipality: 'Barcelona',
+        comarca: 'Barcelonès',
+        category: 'Miradores & Atardecer',
+        bestTime: 'Atardecer / Hora azul',
+        bestTimeIcon: 'sunset',
+        gear: 'Gran angular + Teleobjetivo + Trípode',
+        image: 'https://images.unsplash.com/photo-1767362667517-1a3a6dc3d983?auto=format&fit=crop&w=1200&q=80',
+        mapsQuery: 'Bunkers del Carmel, Turó de la Rovira, Barcelona',
+        description:
+          'El balcón 360° definitivo sobre la ciudad condal. Desde las antiguas baterías antiaéreas del Turó de la Rovira tienes la cuadrícula perfecta del Eixample, la Sagrada Família emergiendo entre bloques y el Mediterráneo cerrando el horizonte. Para vídeo, permite planos panorámicos épicos y timelapses hipnóticos mientras la ciudad se enciende.',
+        proTip:
+          'Lleva un teleobjetivo (70-200mm) para comprimir la Sagrada Família con los edificios de fondo y el mar detrás. Quédate hasta 25 minutos después de la puesta de sol: en la hora azul el contraste entre el cielo cobalto y las farolas cálidas de la Gran Via es pura magia.',
+      },
+      {
+        id: 2,
+        name: 'Parque Natural del Montseny - Pantà de Santa Fe',
+        municipality: 'Fogars de Montclús',
+        comarca: 'Vallès Oriental',
+        category: 'Naturaleza & Montaña',
+        bestTime: 'Amanecer',
+        bestTimeIcon: 'sunrise',
+        gear: 'Polarizador + Filtro ND + Trípode',
+        image: 'https://images.unsplash.com/photo-1769660087806-0609b578f6e8?auto=format&fit=crop&w=1200&q=80',
+        mapsQuery: 'Pantà de Santa Fe del Montseny, Barcelona',
+        description:
+          'Un bosque de hayas y castaños que parece sacado de Centroeuropa a menos de una hora de Barcelona. En otoño los reflejos ocres y rojizos sobre el agua calma del pantano ofrecen simetrías brutales. En vídeo, la niebla matinal deslizándose entre los troncos y el sonido del riachuelo crean una atmósfera cinematográfica.',
+        proTip:
+          'Llega al amanecer (especialmente en otoño o tras días de lluvia) antes de que el viento rize el agua. Usa un filtro polarizador circular para eliminar los brillos de las hojas húmedas y saturar los tonos cobrizos de forma natural.',
+      },
+      {
+        id: 3,
+        name: 'Monasterio de Montserrat y Roca Foradada',
+        municipality: 'Monistrol de Montserrat / El Bruc',
+        comarca: 'Bages / Anoia',
+        category: 'Naturaleza & Montaña',
+        bestTime: 'Amanecer / Atardecer',
+        bestTimeIcon: 'sun',
+        gear: 'Gran angular + Teleobjetivo medio',
+        image: 'https://images.unsplash.com/photo-1661030190122-4d8e07279224?auto=format&fit=crop&w=1200&q=80',
+        mapsQuery: 'Roca Foradada de Montserrat, El Bruc, Barcelona',
+        description:
+          'La montaña más icónica de Cataluña tiene dos caras fotográficas brutales: la vertiente este desde la Creu de Sant Miquel (con el monasterio encajado bajo las agujas de conglomerado) y la cara norte en la Roca Foradada, un enorme arco natural de piedra perfecto para siluetas y encuadres con escala humana.',
+        proTip:
+          'Si subes a la Roca Foradada al atardecer desde Can Maçana, sitúa a alguien dentro del arco rocoso mirando al valle para dar escala monumental. En el monasterio, busca los días de inversión térmica en invierno: un mar de nubes bajo la abadía es foto de portada.',
+      },
+      {
+        id: 4,
+        name: 'Sitges - Paseo Marítimo y Cap de la Vila',
+        municipality: 'Sitges',
+        comarca: 'Garraf',
+        category: 'Costa & Calas',
+        bestTime: 'Amanecer / Hora azul',
+        bestTimeIcon: 'sunrise',
+        gear: '24-70mm luminoso + Filtro ND',
+        image: 'https://images.unsplash.com/photo-1539037116277-4db20889f2d4?auto=format&fit=crop&w=1200&q=80',
+        mapsQuery: 'Iglesia de Sant Bartomeu i Santa Tecla, Sitges, Barcelona',
+        description:
+          'La silueta de la iglesia de Sant Bartomeu i Santa Tecla recortándose sobre el espigón y las palmeras es un clásico mediterráneo infalible. El paseo marítimo regala líneas de fuga limpias, mientras que los callejones blancos de Cap de la Vila y el Racó de la Calma aportan sombras geométricas y estética de verano eterno.',
+        proTip:
+          'Para la foto postal sin gente, ve al amanecer al Passeig de la Ribera buscando el reflejo en la arena mojada de la orilla cuando rompe la ola. Al atardecer, sube al Baluard para grabar clips en slow-motion con el mar rompiendo contra la muralla.',
+      },
+      {
+        id: 5,
+        name: 'Rupit i Pruit y el Salt de Sallent',
+        municipality: 'Rupit i Pruit',
+        comarca: 'Osona',
+        category: 'Pueblos & Historia',
+        bestTime: 'Amanecer / Todo el día',
+        bestTimeIcon: 'cloud-sun',
+        gear: 'Gran angular + Trípode + Filtro ND',
+        image: 'https://images.unsplash.com/photo-1783684123302-b21e243a9dfd?auto=format&fit=crop&w=1200&q=80',
+        mapsQuery: 'Rupit i Pruit, Osona, Barcelona',
+        description:
+          'Pueblo medieval congelado en el tiempo con puente colgante de madera, calles empedradas en pendiente y casas de piedra del siglo XVI. A 30 minutos a pie te espera el Salt de Sallent, una cascada vertical de casi 100 metros cayendo por un circo rocoso espectacular (especialmente tras lluvias).',
+        proTip:
+          'Cruza el puente colgante al alba para captar las chimeneas humeantes sobre los tejados. En el Salt de Sallent, colócate en el mirador inferior con un filtro ND de 6 pasos para sedar la caída del agua a 1/2 segundo sin perder la textura de las rocas.',
+      },
+      {
+        id: 6,
+        name: 'Costa del Garraf - Casetas de Garraf y Cala Morisca',
+        municipality: 'Sitges / Les Botigues de Garraf',
+        comarca: 'Garraf',
+        category: 'Costa & Calas',
+        bestTime: 'Amanecer / Atardecer',
+        bestTimeIcon: 'sunset',
+        gear: '35mm o 50mm + Polarizador',
+        image: 'https://images.unsplash.com/photo-1572902687909-80f78dc0d033?auto=format&fit=crop&w=1200&q=80',
+        mapsQuery: 'Casetes del Garraf, Sitges, Barcelona',
+        description:
+          'Las antiguas casetas de pescadores pintadas de blanco y verde sobre la arena de Garraf tienen una estética vintage y cinematográfica única en la provincia. Justo al lado, los acantilados calcáreos que caen a plomo hacia Cala Morisca ofrecen curvas de carretera épicas y aguas turquesas.',
+        proTip:
+          'En las Casetas, dispara con un 35mm o 50mm jugando con las simetrías de las puertas verdes y las sombras diagonales de primera hora de la mañana. Si haces vídeo, graba un plano secuencia caminando por la pasarela de madera frente al mar.',
+      },
+      {
+        id: 7,
+        name: 'Tavertet y los Cingles de Sau',
+        municipality: 'Tavertet',
+        comarca: 'Osona',
+        category: 'Miradores & Atardecer',
+        bestTime: 'Atardecer / Amanecer',
+        bestTimeIcon: 'sunset',
+        gear: 'Gran angular (16-35mm) + Teleobjetivo',
+        image: 'https://images.unsplash.com/photo-1580793241613-9c5d84c9b55e?auto=format&fit=crop&w=1200&q=80',
+        mapsQuery: 'Mirador del Pla del Castell, Tavertet, Barcelona',
+        description:
+          'Un pueblo diminuto de piedra asentado literalmente al borde de un precipicio de 200 metros sobre el pantano de Sau y las Guilleries. La sensación de vértigo, las paredes verticales de roca rojiza y el horizonte infinito lo convierten en uno de los paisajes más salvajes y fotogénicos de Barcelona.',
+        proTip:
+          'Camina hasta el Mirador del Pla del Castell al final de la tarde: la luz lateral enciende la pared del risco en tonos dorados y deja el valle en penumbra. Si hay niebla cubriendo el pantano al amanecer, parecerá que estás sobre las nubes.',
+      },
+      {
+        id: 8,
+        name: 'Mura (Corazón del Sant Llorenç del Munt)',
+        municipality: 'Mura',
+        comarca: 'Bages',
+        category: 'Pueblos & Historia',
+        bestTime: 'Todo el día / Atardecer',
+        bestTimeIcon: 'sun',
+        gear: '35mm / 50mm para street & detalle',
+        image: 'https://images.unsplash.com/photo-1779855953361-e92e16add4e7?auto=format&fit=crop&w=1200&q=80',
+        mapsQuery: 'Mura, Bages, Barcelona',
+        description:
+          'Escondido entre los bosques del Parc Natural de Sant Llorenç del Munt i l’Obac, Mura conserva un trazado medieval impecable, arcos de piedra, fuentes naturales y fachadas cubiertas de hiedra. Ideal para fotografía narrativa tranquila, texturas orgánicas y planos detalle en vídeo.',
+        proTip:
+          'Busca los encuadres a través de los pasadizos abovedados de piedra (subexponiendo ligeramente para mantener detalle en las luces altas de la calle exterior). La vista panorámica de todo el pueblo escalonado desde la carretera de entrada es obligatoria.',
+      },
+      {
+        id: 9,
+        name: 'Jardines de Mossèn Costa i Llobera',
+        municipality: 'Barcelona (Montjuïc)',
+        comarca: 'Barcelonès',
+        category: 'Urbano & Arquitectura',
+        bestTime: 'Atardecer / Hora dorada',
+        bestTimeIcon: 'sun',
+        gear: '50mm o 85mm luminoso (retrato/textura)',
+        image: 'https://images.unsplash.com/photo-1770656744521-1d56973d85be?auto=format&fit=crop&w=1200&q=80',
+        mapsQuery: 'Jardins de Mossèn Costa i Llobera, Montjuïc, Barcelona',
+        description:
+          'Uno de los secretos mejor guardados de Montjuïc: un jardín botánico especializado en cactus y suculentas gigantes colgado sobre el puerto y el mar. El contraste entre la flora desértica, los tonos terracota y el azul del Mediterráneo al fondo parece de otro continente.',
+        proTip:
+          'Ve en la última hora de sol del día. Dispara a contraluz con un 50mm o 85mm a f/2.8 para que las espinas de los cactus brillen con un halo dorado y las grúas del puerto queden suavemente desenfocadas como bokeh industrial.',
+      },
+      {
+        id: 10,
+        name: 'Colònia Güell y la Cripta de Gaudí',
+        municipality: 'Santa Coloma de Cervelló',
+        comarca: 'Baix Llobregat',
+        category: 'Pueblos & Historia',
+        bestTime: 'Todo el día (luz suave)',
+        bestTimeIcon: 'cloud-sun',
+        gear: 'Gran angular luminoso (f/2.8 o menor)',
+        image: 'https://images.unsplash.com/photo-1780750002454-20c879258c71?auto=format&fit=crop&w=1200&q=80',
+        mapsQuery: 'Cripta de Gaudí, Colònia Güell, Santa Coloma de Cervelló',
+        description:
+          'El laboratorio arquitectónico donde Gaudí probó sus arcos catenarios antes de la Sagrada Família, rodeado de una colonia textil obrera de ladrillo visto del siglo XIX. El interior de la cripta es un festín de columnas inclinadas de basalto, bóvedas de ladrillo y vidrieras multicolores.',
+        proTip:
+          'Dentro de la cripta no se permite trípode en horas punta, así que sube ISO sin miedo y apoya la cámara en los bancos o columnas. Busca el reflejo de las vidrieras en forma de mariposa sobre las paredes de ladrillo y juega con ángulos contrapicados extremos.',
+      },
+      {
+        id: 11,
+        name: "Parc del Laberint d'Horta",
+        municipality: 'Barcelona (Horta-Guinardó)',
+        comarca: 'Barcelonès',
+        category: 'Urbano & Arquitectura',
+        bestTime: 'Mañana temprano / Hora dorada',
+        bestTimeIcon: 'sunrise',
+        gear: '35mm o 50mm + Gimbal si grabas vídeo',
+        image: 'https://images.unsplash.com/photo-1793477596895-35e0f7c640a7?auto=format&fit=crop&w=1200&q=80',
+        mapsQuery: "Parc del Laberint d'Horta, Barcelona",
+        description:
+          'El jardín histórico más antiguo de Barcelona mezcla estética neoclásica y romántica: pabellones de columnas blancas, estanques con carpas, escalinatas cubiertas de musgo y el famoso laberinto de cipreses recortados. Es un plató de cine al aire libre para retratos y vídeo narrativo.',
+        proTip:
+          'Sube a las terrazas superiores justo encima del laberinto para conseguir la vista cenital de toda la geometría verde. Si vas a primera hora entre semana tendrás los pasillos de cipreses vacíos para hacer planos simétricos con punto de fuga central.',
+      },
+      {
+        id: 12,
+        name: 'Castell de Burriac',
+        municipality: 'Cabrera de Mar',
+        comarca: 'Maresme',
+        category: 'Miradores & Atardecer',
+        bestTime: 'Amanecer / Atardecer',
+        bestTimeIcon: 'sunset',
+        gear: 'Gran angular + Teleobjetivo + Frontal (bajada)',
+        image: 'https://images.unsplash.com/photo-1769097216500-295312cde922?auto=format&fit=crop&w=1200&q=80',
+        mapsQuery: 'Castell de Burriac, Cabrera de Mar, Barcelona',
+        description:
+          'Ruinas medievales encaramadas a 400 metros de altitud con vistas directas al litoral del Maresme y el skyline de Barcelona en la distancia. La ruta de subida entre pinos mediterráneos ya ofrece encuadres preciosos, y arriba la torre del homenaje actúa como sujeto principal frente al mar.',
+        proTip:
+          'Al atardecer el sol cae por detrás de la cordillera litoral tiñendo de rosa el mar del Maresme. Lleva un teleobjetivo para aislar la silueta del castillo desde la cresta previa, y no olvides una linterna frontal para bajar cómodamente en la hora azul.',
+      },
+      {
+        id: 13,
+        name: 'Poblenou, Distrito 22@ y Arte Urbano',
+        municipality: 'Barcelona (Sant Martí)',
+        comarca: 'Barcelonès',
+        category: 'Urbano & Arquitectura',
+        bestTime: 'Hora azul / Mañana con sol duro',
+        bestTimeIcon: 'moon',
+        gear: '24mm / 50mm + Filtro polarizador',
+        image: 'https://images.unsplash.com/photo-1681371770835-0f15b81b2f42?auto=format&fit=crop&w=1200&q=80',
+        mapsQuery: 'Districte 22@, Poblenou, Barcelona',
+        description:
+          'El contraste más bestia de Barcelona: antiguas fábricas textiles de chimeneas de ladrillo y murales de street art conviviendo con rascacielos futuristas de cristal (Torre Glòries, Disseny Hub, Mediapro). Para fotografía arquitectónica minimalista y vídeo dinámico con transiciones rápidas es insuperable.',
+        proTip:
+          'Con sol fuerte de mediodía busca las sombras geométricas y reflejos en las fachadas metálicas de la calle Pere IV y Tanger. Al caer la noche, acércate a los alrededores de Glòries para captar las estelas de luz del tranvía frente a la torre iluminada.',
+      },
+      {
+        id: 14,
+        name: 'Pedraforca desde el Mirador de Gresolet',
+        municipality: 'Saldes',
+        comarca: 'Berguedà',
+        category: 'Naturaleza & Montaña',
+        bestTime: 'Amanecer / Hora dorada',
+        bestTimeIcon: 'sunrise',
+        gear: 'Gran angular + Teleobjetivo + Trípode',
+        image: 'https://images.unsplash.com/photo-1758940886119-7aec15373632?auto=format&fit=crop&w=1200&q=80',
+        mapsQuery: 'Mirador de Gresolet, Saldes, Barcelona',
+        description:
+          'La montaña mágica en forma de horquilla de dos cimas (Pollegó Superior e Inferior) vista desde su cara más dramática y vertical. El Mirador de Gresolet te sitúa frente a una pared calcárea imponente rodeada de pinares subalpinos, perfecta tanto para astrofotografía nocturna como para amaneceres épicos.',
+        proTip:
+          'El amanecer golpea de lleno la cara norte del Pedraforca encendiendo la piedra en tonos anaranjados mientras el bosque inferior sigue en sombra fría (alpenglow). Haz un timelapse con intervalos de 4 segundos si hay nubes bajas envolviendo la enforcadura.',
+      },
+    ];
+
+    const CATEGORIES = [
+      'Todos',
+      'Naturaleza & Montaña',
+      'Costa & Calas',
+      'Pueblos & Historia',
+      'Miradores & Atardecer',
+      'Urbano & Arquitectura',
+    ];
+
+    // =========================================================================
+    // ESTADO Y PERSISTENCIA (localStorage)
+    // =========================================================================
+    const STORAGE_FAVS_KEY = 'bcn_photo_guide_favs_v1';
+    const STORAGE_VISITED_KEY = 'bcn_photo_guide_visited_v1';
+
+    function loadStoredIds(key) {
+      try {
+        const raw = localStorage.getItem(key);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveStoredIds(key, arr) {
+      try {
+        localStorage.setItem(key, JSON.stringify(arr));
+      } catch (e) {
+        // Silencioso en modo privado estricto
+      }
+    }
+
+    let state = {
+      favorites: new Set(loadStoredIds(STORAGE_FAVS_KEY)),
+      visited: new Set(loadStoredIds(STORAGE_VISITED_KEY)),
+      selectedCategory: 'Todos',
+      searchQuery: '',
+      quickFilter: null, // null | 'fav' | 'pending'
+    };
+
+    // =========================================================================
+    // RENDERIZADO DE FILTROS Y CONTADORES
+    // =========================================================================
+    function renderCategories() {
+      const container = document.getElementById('categoryFilters');
+      container.innerHTML = CATEGORIES.map((cat) => {
+        const isActive = state.selectedCategory === cat;
+        const count =
+          cat === 'Todos'
+            ? LOCATIONS.length
+            : LOCATIONS.filter((l) => l.category === cat).length;
+
+        return `
+          <button
+            onclick="setCategory('${cat}')"
+            class="shrink-0 inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-medium transition-all border ${
+              isActive
+                ? 'bg-amber-500 text-obsidian border-amber-500 font-semibold shadow-sm shadow-amber-500/20'
+                : 'bg-surface text-zinc-300 border-white/10 hover:border-amber-500/40 hover:text-amber-300'
+            }"
+          >
+            <span>${cat}</span>
+            <span class="${isActive ? 'text-obsidian/75' : 'text-zinc-500'} text-[11px]">${count}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function updateHeaderCounters() {
+      const visitedCount = state.visited.size;
+      const total = LOCATIONS.length;
+      const percent = Math.round((visitedCount / total) * 100);
+
+      document.getElementById('visitedCountText').textContent = visitedCount;
+      document.getElementById('totalCountText').textContent = total;
+      document.getElementById('progressBar').style.width = `${percent}%`;
+      document.getElementById('favCountBadge').textContent = state.favorites.size;
+
+      // Estilo activo en botones rápidos
+      const favBtn = document.getElementById('headerFavFilterBtn');
+      const pendingBtn = document.getElementById('pendingFilterBtn');
+
+      if (state.quickFilter === 'fav') {
+        favBtn.classList.add('border-rose-400/60', 'bg-rose-500/15', 'text-rose-200');
+      } else {
+        favBtn.classList.remove('border-rose-400/60', 'bg-rose-500/15', 'text-rose-200');
+      }
+
+      if (state.quickFilter === 'pending') {
+        pendingBtn.classList.add('border-amber-500/60', 'bg-amber-500/15', 'text-amber-300');
+      } else {
+        pendingBtn.classList.remove('border-amber-500/60', 'bg-amber-500/15', 'text-amber-300');
+      }
+    }
+
+    // =========================================================================
+    // FILTRADO Y RENDERIZADO DE TARJETAS
+    // =========================================================================
+    function getFilteredLocations() {
+      return LOCATIONS.filter((loc) => {
+        const matchesCat =
+          state.selectedCategory === 'Todos' || loc.category === state.selectedCategory;
+
+        const q = state.searchQuery.trim().toLowerCase();
+        const matchesSearch =
+          !q ||
+          loc.name.toLowerCase().includes(q) ||
+          loc.municipality.toLowerCase().includes(q) ||
+          loc.comarca.toLowerCase().includes(q) ||
+          loc.gear.toLowerCase().includes(q) ||
+          loc.category.toLowerCase().includes(q);
+
+        const matchesQuick =
+          !state.quickFilter ||
+          (state.quickFilter === 'fav' && state.favorites.has(loc.id)) ||
+          (state.quickFilter === 'pending' && !state.visited.has(loc.id));
+
+        return matchesCat && matchesSearch && matchesQuick;
+      });
+    }
+
+    function renderLocations() {
+      const grid = document.getElementById('locationsGrid');
+      const emptyState = document.getElementById('emptyState');
+      const resultsCounter = document.getElementById('resultsCounter');
+      const resetBtn = document.getElementById('resetAllFiltersBtn');
+
+      const filtered = getFilteredLocations();
+
+      const hasFilters =
+        state.selectedCategory !== 'Todos' ||
+        state.searchQuery.trim().length > 0 ||
+        state.quickFilter !== null;
+
+      resetBtn.classList.toggle('hidden', !hasFilters);
+
+      resultsCounter.textContent =
+        filtered.length === 1
+          ? 'Mostrando 1 localización'
+          : `Mostrando ${filtered.length} de ${LOCATIONS.length} localizaciones`;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        lucide.createIcons();
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+
+      grid.innerHTML = filtered
+        .map((loc) => {
+          const isFav = state.favorites.has(loc.id);
+          const isVisited = state.visited.has(loc.id);
+          const frameNum = String(loc.id).padStart(2, '0');
+
+          return `
+            <article
+              class="location-card group relative flex flex-col rounded-2xl bg-surface border ${
+                isVisited ? 'border-amber-500/35' : 'border-white/10'
+              } overflow-hidden hover:border-amber-500/50 transition-all duration-300 hover:-translate-y-1 shadow-lg shadow-black/30"
+            >
+              <!-- Imagen con fallback elegante -->
+              <div class="relative aspect-[16/10] w-full overflow-hidden bg-[#1a1a1f] cursor-pointer" onclick="openDetailModal(${loc.id})">
+                <img
+                  src="${loc.image}"
+                  alt="${loc.name}"
+                  loading="lazy"
+                  onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');"
+                  class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                />
+                <!-- Fallback estético si falla la carga de imagen -->
+                <div class="hidden absolute inset-0 bg-gradient-to-br from-[#1e1b18] via-[#17171a] to-amber-950/40 flex flex-col items-center justify-center p-4 text-center">
+                  <div class="w-12 h-12 rounded-full border border-amber-500/30 bg-amber-500/10 flex items-center justify-center text-amber-400 mb-2">
+                    <i data-lucide="camera" class="w-5 h-5"></i>
+                  </div>
+                  <span class="text-[11px] uppercase tracking-widest text-amber-400/80">${loc.comarca}</span>
+                </div>
+
+                <!-- Viñeta oscura -->
+                <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#17171a] via-black/15 to-black/40"></div>
+
+                <!-- Esquinas visor cámara en hover -->
+                <div class="viewfinder-corner pointer-events-none opacity-0 scale-95 absolute top-3 left-3 w-3 h-3 border-t border-l border-amber-400/80"></div>
+                <div class="viewfinder-corner pointer-events-none opacity-0 scale-95 absolute bottom-3 right-3 w-3 h-3 border-b border-r border-amber-400/80"></div>
+
+                <!-- Badge superior izquierdo: Frame + Categoría -->
+                <div class="absolute top-3 left-3 flex items-center gap-1.5">
+                  <span class="px-2 py-0.5 rounded-md bg-black/65 backdrop-blur-md border border-white/10 text-[10px] font-mono text-amber-400">
+                    #${frameNum}
+                  </span>
+                  <span class="px-2.5 py-0.5 rounded-full bg-black/65 backdrop-blur-md border border-white/10 text-[11px] text-zinc-200 font-medium">
+                    ${loc.category}
+                  </span>
+                </div>
+
+                <!-- Botones rápidos superiores derechos -->
+                <div class="absolute top-3 right-3 flex items-center gap-1.5" onclick="event.stopPropagation()">
+                  <button
+                    onclick="toggleFavorite(${loc.id})"
+                    aria-label="Marcar como favorito"
+                    class="w-8 h-8 rounded-full backdrop-blur-md border flex items-center justify-center transition-all ${
+                      isFav
+                        ? 'bg-rose-500/20 border-rose-400/60 text-rose-400 scale-105'
+                        : 'bg-black/55 border-white/15 text-zinc-300 hover:text-rose-300 hover:border-rose-400/40'
+                    }"
+                  >
+                    <i data-lucide="heart" class="w-4 h-4 ${isFav ? 'fill-current' : ''}"></i>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Cuerpo de la tarjeta -->
+              <div class="p-5 flex flex-col flex-1">
+                <div class="flex items-center justify-between gap-2 mb-1.5">
+                  <span class="text-[11px] uppercase tracking-[0.15em] text-amber-400/90 font-medium truncate">
+                    ${loc.municipality} · ${loc.comarca}
+                  </span>
+                  ${
+                    isVisited
+                      ? `<span class="shrink-0 inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-emerald-400">
+                          <i data-lucide="check" class="w-3 h-3"></i> Descubierto
+                        </span>`
+                      : ''
+                  }
+                </div>
+
+                <h3
+                  onclick="openDetailModal(${loc.id})"
+                  class="font-serif text-xl text-zinc-50 font-semibold leading-snug mb-3.5 cursor-pointer group-hover:text-amber-300 transition-colors"
+                >
+                  ${loc.name}
+                </h3>
+
+                <!-- Metadatos fotográficos -->
+                <div class="space-y-2 mb-5 text-xs text-zinc-300">
+                  <div class="flex items-center gap-2">
+                    <i data-lucide="${loc.bestTimeIcon}" class="w-3.5 h-3.5 text-amber-400 shrink-0"></i>
+                    <span class="text-zinc-400">Luz ideal:</span>
+                    <span class="font-medium text-zinc-200 truncate">${loc.bestTime}</span>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <i data-lucide="camera" class="w-3.5 h-3.5 text-amber-400 shrink-0"></i>
+                    <span class="text-zinc-400">Equipo:</span>
+                    <span class="font-medium text-zinc-200 truncate">${loc.gear}</span>
+                  </div>
+                </div>
+
+                <!-- Acciones inferiores -->
+                <div class="mt-auto pt-4 border-t border-white/10 flex items-center justify-between gap-2">
+                  <button
+                    onclick="toggleVisited(${loc.id})"
+                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition-all ${
+                      isVisited
+                        ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/25'
+                        : 'bg-white/5 border-white/10 text-zinc-300 hover:border-amber-500/40 hover:text-amber-300'
+                    }"
+                  >
+                    <i data-lucide="${isVisited ? 'check-circle-2' : 'circle'}" class="w-3.5 h-3.5"></i>
+                    <span>${isVisited ? 'Ya he estado' : 'Marcar visita'}</span>
+                  </button>
+
+                  <button
+                    onclick="openDetailModal(${loc.id})"
+                    class="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-400 hover:text-amber-300 transition-colors"
+                  >
+                    <span>Ver detalles</span>
+                    <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
+              </div>
+            </article>
+          `;
+        })
+        .join('');
+
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // ACCIONES DE INTERACCIÓN
+    // =========================================================================
+    function setCategory(category) {
+      state.selectedCategory = category;
+      renderCategories();
+      renderLocations();
+    }
+
+    function toggleQuickFilter(type) {
+      state.quickFilter = state.quickFilter === type ? null : type;
+      updateHeaderCounters();
+      renderLocations();
+    }
+
+    function clearSearch() {
+      const input = document.getElementById('searchInput');
+      input.value = '';
+      state.searchQuery = '';
+      document.getElementById('clearSearchBtn').classList.add('hidden');
+      renderLocations();
+    }
+
+    function resetFilters() {
+      state.selectedCategory = 'Todos';
+      state.quickFilter = null;
+      clearSearch();
+      renderCategories();
+      updateHeaderCounters();
+      renderLocations();
+    }
+
+    function toggleFavorite(id) {
+      if (state.favorites.has(id)) {
+        state.favorites.delete(id);
+      } else {
+        state.favorites.add(id);
+      }
+      saveStoredIds(STORAGE_FAVS_KEY, Array.from(state.favorites));
+      updateHeaderCounters();
+      renderLocations();
+      // Si el modal de detalles está abierto para este id, refrescarlo
+      if (currentModalId === id) {
+        openDetailModal(id, true);
+      }
+    }
+
+    function toggleVisited(id) {
+      if (state.visited.has(id)) {
+        state.visited.delete(id);
+      } else {
+        state.visited.add(id);
+      }
+      saveStoredIds(STORAGE_VISITED_KEY, Array.from(state.visited));
+      updateHeaderCounters();
+      renderLocations();
+      if (currentModalId === id) {
+        openDetailModal(id, true);
+      }
+    }
+
+    // =========================================================================
+    // MODAL DE DETALLES
+    // =========================================================================
+    let currentModalId = null;
+
+    function openDetailModal(id, skipAnimation = false) {
+      const loc = LOCATIONS.find((l) => l.id === id);
+      if (!loc) return;
+
+      currentModalId = id;
+      const isFav = state.favorites.has(loc.id);
+      const isVisited = state.visited.has(loc.id);
+      const frameNum = String(loc.id).padStart(2, '0');
+      const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(loc.mapsQuery)}`;
+
+      const modal = document.getElementById('detailModal');
+      const content = document.getElementById('detailModalContent');
+
+      if (skipAnimation) {
+        content.classList.remove('animate-modal');
+      } else {
+        content.classList.add('animate-modal');
+      }
+
+      content.innerHTML = `
+        <!-- Cabecera visual -->
+        <div class="relative h-60 sm:h-72 w-full bg-[#1a1a1f] overflow-hidden">
+          <img
+            src="${loc.image}"
+            alt="${loc.name}"
+            onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');"
+            class="w-full h-full object-cover"
+          />
+          <div class="hidden absolute inset-0 bg-gradient-to-br from-[#1e1b18] via-[#17171a] to-amber-950/50 flex items-center justify-center">
+            <i data-lucide="camera" class="w-10 h-10 text-amber-400/70"></i>
+          </div>
+
+          <div class="absolute inset-0 bg-gradient-to-t from-[#141417] via-black/35 to-black/50"></div>
+
+          <!-- Botón cerrar -->
+          <button
+            onclick="closeDetailModal()"
+            class="absolute top-4 right-4 w-9 h-9 rounded-full bg-black/60 hover:bg-black/85 border border-white/20 flex items-center justify-center text-white transition-colors"
+            aria-label="Cerrar ventana"
+          >
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+
+          <!-- Título sobre imagen -->
+          <div class="absolute bottom-5 left-5 right-5 sm:left-8 sm:right-8">
+            <div class="flex flex-wrap items-center gap-2 mb-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-amber-500 text-obsidian text-[11px] font-mono font-bold">
+                FRAME #${frameNum}
+              </span>
+              <span class="px-3 py-0.5 rounded-full bg-black/60 backdrop-blur-md border border-white/15 text-xs text-zinc-200">
+                ${loc.category}
+              </span>
+              <span class="text-xs uppercase tracking-wider text-amber-300 font-medium">
+                ${loc.municipality} · ${loc.comarca}
+              </span>
+            </div>
+            <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-white leading-tight">
+              ${loc.name}
+            </h2>
+          </div>
+        </div>
+
+        <!-- Cuerpo de la ficha -->
+        <div class="p-5 sm:p-8 space-y-6">
+          <!-- Especificaciones clave -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="p-3.5 rounded-xl bg-surface border border-white/10 flex items-start gap-3">
+              <div class="w-8 h-8 rounded-lg bg-amber-500/10 text-amber-400 flex items-center justify-center shrink-0">
+                <i data-lucide="${loc.bestTimeIcon}" class="w-4 h-4"></i>
+              </div>
+              <div>
+                <span class="block text-[11px] uppercase tracking-wider text-zinc-400">Mejor momento de luz</span>
+                <span class="text-sm font-medium text-zinc-100">${loc.bestTime}</span>
+              </div>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-surface border border-white/10 flex items-start gap-3">
+              <div class="w-8 h-8 rounded-lg bg-amber-500/10 text-amber-400 flex items-center justify-center shrink-0">
+                <i data-lucide="camera" class="w-4 h-4"></i>
+              </div>
+              <div>
+                <span class="block text-[11px] uppercase tracking-wider text-zinc-400">Qué llevar / Equipo</span>
+                <span class="text-sm font-medium text-zinc-100">${loc.gear}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Descripción editorial -->
+          <div>
+            <h4 class="text-xs uppercase tracking-[0.18em] text-zinc-400 font-semibold mb-2">
+              Por qué es brutal para foto y vídeo
+            </h4>
+            <p class="text-sm sm:text-base text-zinc-200 leading-relaxed font-light">
+              ${loc.description}
+            </p>
+          </div>
+
+          <!-- Consejo Pro -->
+          <div class="rounded-xl bg-amber-500/[0.07] border border-amber-500/30 border-l-4 border-l-amber-500 p-4 sm:p-5">
+            <div class="flex items-center gap-2 text-amber-400 text-xs uppercase tracking-[0.16em] font-semibold mb-1.5">
+              <i data-lucide="sparkles" class="w-4 h-4"></i>
+              <span>Consejo Pro de encuadre y luz</span>
+            </div>
+            <p class="text-sm text-zinc-200 leading-relaxed">
+              ${loc.proTip}
+            </p>
+          </div>
+
+          <!-- Barra de acciones del modal -->
+          <div class="pt-4 border-t border-white/10 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+              <button
+                onclick="toggleFavorite(${loc.id})"
+                class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full border text-xs font-medium transition-all ${
+                  isFav
+                    ? 'bg-rose-500/20 border-rose-400/60 text-rose-300'
+                    : 'bg-surface border-white/10 text-zinc-300 hover:border-rose-400/40'
+                }"
+              >
+                <i data-lucide="heart" class="w-4 h-4 ${isFav ? 'fill-current' : ''}"></i>
+                <span>${isFav ? 'En favoritos' : 'Favorito'}</span>
+              </button>
+
+              <button
+                onclick="toggleVisited(${loc.id})"
+                class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full border text-xs font-medium transition-all ${
+                  isVisited
+                    ? 'bg-emerald-500/20 border-emerald-500/50 text-emerald-300'
+                    : 'bg-surface border-white/10 text-zinc-300 hover:border-amber-500/40'
+                }"
+              >
+                <i data-lucide="${isVisited ? 'check-circle-2' : 'circle'}" class="w-4 h-4"></i>
+                <span>${isVisited ? 'Ya he estado' : 'Marcar visita'}</span>
+              </button>
+            </div>
+
+            <a
+              href="${mapsUrl}"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-amber-500 hover:bg-amber-400 text-obsidian font-semibold text-sm transition-colors shadow-md shadow-amber-500/15"
+            >
+              <i data-lucide="map-pin" class="w-4 h-4"></i>
+              <span>Abrir en Google Maps</span>
+              <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+            </a>
+          </div>
+        </div>
+      `;
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+      lucide.createIcons();
+    }
+
+    function closeDetailModal() {
+      const modal = document.getElementById('detailModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.body.style.overflow = '';
+      currentModalId = null;
+    }
+
+    // =========================================================================
+    // MODAL RETO SORPRESA (¿DÓNDE VAMOS HOY?)
+    // =========================================================================
+    let rouletteTimer = null;
+
+    function openSurpriseModal() {
+      const modal = document.getElementById('surpriseModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+      lucide.createIcons();
+      runRoulette();
+    }
+
+    function closeSurpriseModal() {
+      if (rouletteTimer) clearTimeout(rouletteTimer);
+      const modal = document.getElementById('surpriseModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    function runRoulette() {
+      if (rouletteTimer) clearTimeout(rouletteTimer);
+
+      const unvisited = LOCATIONS.filter((l) => !state.visited.has(l.id));
+      const pool = unvisited.length > 0 ? unvisited : LOCATIONS;
+
+      const subtitle = document.getElementById('surpriseSubtitle');
+      subtitle.textContent =
+        unvisited.length > 0
+          ? `Eligiendo entre tus ${unvisited.length} localizaciones por descubrir`
+          : '¡Ya las has visitado todas! Eligiendo un clásico para repetir';
+
+      const frameEl = document.getElementById('rouletteFrame');
+      const titleEl = document.getElementById('rouletteTitle');
+      const metaEl = document.getElementById('rouletteMeta');
+      const actionsEl = document.getElementById('surpriseActions');
+
+      actionsEl.classList.add('opacity-0', 'pointer-events-none');
+      metaEl.textContent = 'Buscando la mejor luz...';
+
+      const target = pool[Math.floor(Math.random() * pool.length)];
+      let step = 0;
+      const totalSteps = 14;
+
+      function tick() {
+        const current =
+          step < totalSteps
+            ? LOCATIONS[Math.floor(Math.random() * LOCATIONS.length)]
+            : target;
+
+        frameEl.textContent = `FRAME #${String(current.id).padStart(2, '0')} · ${current.category}`;
+        titleEl.textContent = current.name;
+
+        if (step < totalSteps) {
+          step++;
+          const delay = 45 + step * 14; // desaceleración gradual
+          rouletteTimer = setTimeout(tick, delay);
+        } else {
+          metaEl.innerHTML = `<span class="text-amber-300 font-medium">${current.municipality} (${current.comarca})</span> · Luz ideal: ${current.bestTime}`;
+          actionsEl.classList.remove('opacity-0', 'pointer-events-none');
+          document.getElementById('surpriseOpenDetailBtn').onclick = () => {
+            closeSurpriseModal();
+            openDetailModal(target.id);
+          };
+        }
+      }
+
+      tick();
+    }
+
+    // =========================================================================
+    // EVENT LISTENERS GLOBALES
+    // =========================================================================
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      state.searchQuery = e.target.value;
+      document
+        .getElementById('clearSearchBtn')
+        .classList.toggle('hidden', state.searchQuery.length === 0);
+      renderLocations();
+    });
+
+    // Cerrar modales al hacer clic fuera o pulsar Escape
+    document.getElementById('detailModal').addEventListener('click', (e) => {
+      if (e.target === e.currentTarget) closeDetailModal();
+    });
+
+    document.getElementById('surpriseModal').addEventListener('click', (e) => {
+      if (e.target === e.currentTarget) closeSurpriseModal();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeDetailModal();
+        closeSurpriseModal();
+      }
+    });
+
+    // =========================================================================
+    // INICIALIZACIÓN
+    // =========================================================================
+    renderCategories();
+    updateHeaderCounters();
+    renderLocations();
+  </script>
+</body>
+</html>
